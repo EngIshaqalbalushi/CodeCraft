@@ -1255,7 +1255,7 @@ The application should connect the complete garage workflow from **customer → 
 
 ---
 
-# 🚗🔧 CodeSprint 2026
+# 🚗🔧 CodeCraft  2026
 
 ## Build the interface. Connect the workflow. Make the garage smarter.
 
