@@ -1177,6 +1177,6 @@ Build a backend that can successfully handle the complete garage workflow:
 
 **Build fast. Build clean. Build something a real garage could use.**
 
-# 🚗🔧 CodeSprint — Oman Edition
+# 🚗🔧 CodeCraft  — Oman Edition
 
 ## Turn the garage workflow into a working backend.
