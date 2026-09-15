@@ -1,0 +1,473 @@
+{
+  "app": {
+    "name": "CodeSprint Auto Garage",
+    "title": "Car Garage Management System",
+    "location": "Muscat, Oman",
+    "currency": "OMR",
+    "currencySymbol": "OMR",
+    "vatRate": 0.05,
+    "language": "en",
+    "supportedLanguages": ["en", "ar"]
+  },
+
+  "navigation": [
+    {
+      "id": "dashboard",
+      "label": "Dashboard",
+      "path": "/dashboard"
+    },
+    {
+      "id": "customers",
+      "label": "Customers",
+      "path": "/customers"
+    },
+    {
+      "id": "vehicles",
+      "label": "Vehicles",
+      "path": "/vehicles"
+    },
+    {
+      "id": "mechanics",
+      "label": "Mechanics",
+      "path": "/mechanics"
+    },
+    {
+      "id": "service-jobs",
+      "label": "Service Jobs",
+      "path": "/service-jobs"
+    },
+    {
+      "id": "invoices",
+      "label": "Invoices",
+      "path": "/invoices"
+    }
+  ],
+
+  "dashboard": {
+    "summary": {
+      "carsInGarage": 4,
+      "receivedJobs": 1,
+      "inProgressJobs": 1,
+      "readyForPickup": 1,
+      "completedToday": 1,
+      "todayRevenue": 94.5
+    },
+
+    "recentJobs": [
+      {
+        "id": 1,
+        "plateNumber": "12345 A",
+        "customerName": "Ahmed Al Balushi",
+        "vehicle": "Toyota Land Cruiser",
+        "service": "Engine Repair",
+        "mechanic": "Ali Al Kindi",
+        "status": "IN_PROGRESS",
+        "receivedDate": "2026-09-15"
+      },
+      {
+        "id": 2,
+        "plateNumber": "24680 M",
+        "customerName": "Mohammed Al Harthy",
+        "vehicle": "Nissan Patrol",
+        "service": "Electrical Repair",
+        "mechanic": "Hassan Al Lawati",
+        "status": "RECEIVED",
+        "receivedDate": "2026-09-15"
+      },
+      {
+        "id": 3,
+        "plateNumber": "13579 S",
+        "customerName": "Salim Al Shanfari",
+        "vehicle": "Ford Explorer",
+        "service": "Oil Change",
+        "mechanic": "Khalid Al Wahaibi",
+        "status": "READY_FOR_PICKUP",
+        "receivedDate": "2026-09-14"
+      },
+      {
+        "id": 4,
+        "plateNumber": "11223 R",
+        "customerName": "Fatma Al Rashdi",
+        "vehicle": "Hyundai Tucson",
+        "service": "AC Repair",
+        "mechanic": "Saeed Al Maawali",
+        "status": "COMPLETED",
+        "receivedDate": "2026-09-13"
+      }
+    ],
+
+    "revenue": {
+      "today": 94.5,
+      "thisWeek": 485.75,
+      "thisMonth": 1845.25
+    }
+  },
+
+  "customers": [
+    {
+      "id": 1,
+      "name": "Ahmed Al Balushi",
+      "phone": "+968 91234567",
+      "email": "ahmed@example.com",
+      "vehicleCount": 2,
+      "totalJobs": 5,
+      "totalSpent": 425.75,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 2,
+      "name": "Mohammed Al Harthy",
+      "phone": "+968 92345678",
+      "email": "mohammed@example.com",
+      "vehicleCount": 1,
+      "totalJobs": 3,
+      "totalSpent": 285.5,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 3,
+      "name": "Salim Al Shanfari",
+      "phone": "+968 93456789",
+      "email": "salim@example.com",
+      "vehicleCount": 1,
+      "totalJobs": 4,
+      "totalSpent": 350.0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 4,
+      "name": "Fatma Al Rashdi",
+      "phone": "+968 94567890",
+      "email": "fatma@example.com",
+      "vehicleCount": 1,
+      "totalJobs": 2,
+      "totalSpent": 190.0,
+      "status": "ACTIVE"
+    }
+  ],
+
+  "vehicles": [
+    {
+      "id": 1,
+      "customerId": 1,
+      "customerName": "Ahmed Al Balushi",
+      "plateNumber": "12345 A",
+      "make": "Toyota",
+      "model": "Land Cruiser",
+      "year": 2022,
+      "color": "White",
+      "mileage": 48500,
+      "currentStatus": "IN_SERVICE",
+      "lastService": "2026-09-15"
+    },
+    {
+      "id": 2,
+      "customerId": 1,
+      "customerName": "Ahmed Al Balushi",
+      "plateNumber": "67890 B",
+      "make": "Toyota",
+      "model": "Camry",
+      "year": 2021,
+      "color": "Black",
+      "mileage": 62000,
+      "currentStatus": "AVAILABLE",
+      "lastService": "2026-08-21"
+    },
+    {
+      "id": 3,
+      "customerId": 2,
+      "customerName": "Mohammed Al Harthy",
+      "plateNumber": "24680 M",
+      "make": "Nissan",
+      "model": "Patrol",
+      "year": 2023,
+      "color": "Silver",
+      "mileage": 31500,
+      "currentStatus": "WAITING",
+      "lastService": "2026-07-18"
+    },
+    {
+      "id": 4,
+      "customerId": 3,
+      "customerName": "Salim Al Shanfari",
+      "plateNumber": "13579 S",
+      "make": "Ford",
+      "model": "Explorer",
+      "year": 2020,
+      "color": "Blue",
+      "mileage": 89000,
+      "currentStatus": "READY_FOR_PICKUP",
+      "lastService": "2026-09-14"
+    },
+    {
+      "id": 5,
+      "customerId": 4,
+      "customerName": "Fatma Al Rashdi",
+      "plateNumber": "11223 R",
+      "make": "Hyundai",
+      "model": "Tucson",
+      "year": 2022,
+      "color": "Grey",
+      "mileage": 54000,
+      "currentStatus": "COMPLETED",
+      "lastService": "2026-09-13"
+    }
+  ],
+
+  "mechanics": [
+    {
+      "id": 1,
+      "name": "Ali Al Kindi",
+      "specialization": "Engine",
+      "phone": "+968 95551234",
+      "status": "AVAILABLE",
+      "activeJobs": 1
+    },
+    {
+      "id": 2,
+      "name": "Hassan Al Lawati",
+      "specialization": "Electrical",
+      "phone": "+968 96662345",
+      "status": "BUSY",
+      "activeJobs": 1
+    },
+    {
+      "id": 3,
+      "name": "Khalid Al Wahaibi",
+      "specialization": "General Maintenance",
+      "phone": "+968 97773456",
+      "status": "AVAILABLE",
+      "activeJobs": 0
+    },
+    {
+      "id": 4,
+      "name": "Saeed Al Maawali",
+      "specialization": "AC & Cooling",
+      "phone": "+968 98884567",
+      "status": "AVAILABLE",
+      "activeJobs": 0
+    }
+  ],
+
+  "serviceJobs": [
+    {
+      "id": 1,
+      "customer": {
+        "id": 1,
+        "name": "Ahmed Al Balushi",
+        "phone": "+968 91234567"
+      },
+      "vehicle": {
+        "id": 1,
+        "plateNumber": "12345 A",
+        "name": "Toyota Land Cruiser",
+        "year": 2022
+      },
+      "mechanic": {
+        "id": 1,
+        "name": "Ali Al Kindi"
+      },
+      "serviceType": "Engine Repair",
+      "description": "Engine making unusual noise",
+      "status": "IN_PROGRESS",
+      "receivedDate": "2026-09-15",
+      "estimatedCompletionDate": "2026-09-16",
+      "estimatedCost": 185.5
+    },
+    {
+      "id": 2,
+      "customer": {
+        "id": 2,
+        "name": "Mohammed Al Harthy",
+        "phone": "+968 92345678"
+      },
+      "vehicle": {
+        "id": 3,
+        "plateNumber": "24680 M",
+        "name": "Nissan Patrol",
+        "year": 2023
+      },
+      "mechanic": {
+        "id": 2,
+        "name": "Hassan Al Lawati"
+      },
+      "serviceType": "Electrical Repair",
+      "description": "Battery and electrical system inspection",
+      "status": "RECEIVED",
+      "receivedDate": "2026-09-15",
+      "estimatedCompletionDate": "2026-09-16",
+      "estimatedCost": 75.0
+    },
+    {
+      "id": 3,
+      "customer": {
+        "id": 3,
+        "name": "Salim Al Shanfari",
+        "phone": "+968 93456789"
+      },
+      "vehicle": {
+        "id": 4,
+        "plateNumber": "13579 S",
+        "name": "Ford Explorer",
+        "year": 2020
+      },
+      "mechanic": {
+        "id": 3,
+        "name": "Khalid Al Wahaibi"
+      },
+      "serviceType": "Oil Change",
+      "description": "Full oil and filter replacement",
+      "status": "READY_FOR_PICKUP",
+      "receivedDate": "2026-09-14",
+      "estimatedCompletionDate": "2026-09-15",
+      "estimatedCost": 32.5
+    },
+    {
+      "id": 4,
+      "customer": {
+        "id": 4,
+        "name": "Fatma Al Rashdi",
+        "phone": "+968 94567890"
+      },
+      "vehicle": {
+        "id": 5,
+        "plateNumber": "11223 R",
+        "name": "Hyundai Tucson",
+        "year": 2022
+      },
+      "mechanic": {
+        "id": 4,
+        "name": "Saeed Al Maawali"
+      },
+      "serviceType": "AC Repair",
+      "description": "AC cooling problem",
+      "status": "COMPLETED",
+      "receivedDate": "2026-09-13",
+      "estimatedCompletionDate": "2026-09-13",
+      "estimatedCost": 95.0
+    }
+  ],
+
+  "invoices": [
+    {
+      "id": 1,
+      "invoiceNumber": "INV-2026-001",
+      "serviceJobId": 4,
+      "customerName": "Fatma Al Rashdi",
+      "vehicle": "Hyundai Tucson",
+      "plateNumber": "11223 R",
+      "partsCost": 60.0,
+      "laborCost": 30.0,
+      "subtotal": 90.0,
+      "vatRate": 0.05,
+      "vatAmount": 4.5,
+      "total": 94.5,
+      "currency": "OMR",
+      "status": "PAID",
+      "issuedDate": "2026-09-13"
+    },
+    {
+      "id": 2,
+      "invoiceNumber": "INV-2026-002",
+      "serviceJobId": 3,
+      "customerName": "Salim Al Shanfari",
+      "vehicle": "Ford Explorer",
+      "plateNumber": "13579 S",
+      "partsCost": 15.0,
+      "laborCost": 15.0,
+      "subtotal": 30.0,
+      "vatRate": 0.05,
+      "vatAmount": 1.5,
+      "total": 31.5,
+      "currency": "OMR",
+      "status": "PENDING",
+      "issuedDate": "2026-09-14"
+    }
+  ],
+
+  "serviceStatuses": [
+    {
+      "value": "RECEIVED",
+      "label": "Received"
+    },
+    {
+      "value": "IN_PROGRESS",
+      "label": "In Progress"
+    },
+    {
+      "value": "READY_FOR_PICKUP",
+      "label": "Ready for Pickup"
+    },
+    {
+      "value": "COMPLETED",
+      "label": "Completed"
+    }
+  ],
+
+  "serviceTypes": [
+    "Oil Change",
+    "Engine Repair",
+    "Brake Service",
+    "Electrical Repair",
+    "AC Repair",
+    "Tire Replacement",
+    "Battery Replacement",
+    "General Maintenance",
+    "Transmission Repair",
+    "Cooling System Repair"
+  ],
+
+  "filters": {
+    "jobStatuses": [
+      "ALL",
+      "RECEIVED",
+      "IN_PROGRESS",
+      "READY_FOR_PICKUP",
+      "COMPLETED"
+    ],
+    "invoiceStatuses": ["ALL", "PENDING", "PAID", "CANCELLED"],
+    "mechanicStatuses": ["ALL", "AVAILABLE", "BUSY", "OFF_DUTY"]
+  },
+
+  "notifications": [
+    {
+      "id": 1,
+      "type": "SERVICE_READY",
+      "title": "Vehicle Ready for Pickup",
+      "message": "Ford Explorer - 13579 S is ready for pickup.",
+      "createdAt": "2026-09-15T08:30:00",
+      "read": false
+    },
+    {
+      "id": 2,
+      "type": "NEW_JOB",
+      "title": "New Service Job",
+      "message": "A new electrical repair job has been received.",
+      "createdAt": "2026-09-15T09:00:00",
+      "read": false
+    }
+  ],
+
+  "quickActions": [
+    {
+      "id": "new-customer",
+      "label": "Add Customer",
+      "path": "/customers/new"
+    },
+    {
+      "id": "new-vehicle",
+      "label": "Add Vehicle",
+      "path": "/vehicles/new"
+    },
+    {
+      "id": "new-job",
+      "label": "Create Service Job",
+      "path": "/service-jobs/new"
+    },
+    {
+      "id": "invoices",
+      "label": "View Invoices",
+      "path": "/invoices"
+    }
+  ]
+}

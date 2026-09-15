@@ -1,0 +1,195 @@
+{
+  "garage": {
+    "id": 1,
+    "name": "CodeSprint Auto Garage",
+    "location": "Muscat, Oman",
+    "currency": "OMR",
+    "vatRate": 0.05
+  },
+  "customers": [
+    {
+      "id": 1,
+      "name": "Ahmed Al Balushi",
+      "phone": "+968 91234567",
+      "email": "ahmed@example.com"
+    },
+    {
+      "id": 2,
+      "name": "Mohammed Al Harthy",
+      "phone": "+968 92345678",
+      "email": "mohammed@example.com"
+    },
+    {
+      "id": 3,
+      "name": "Salim Al Shanfari",
+      "phone": "+968 93456789",
+      "email": "salim@example.com"
+    },
+    {
+      "id": 4,
+      "name": "Fatma Al Rashdi",
+      "phone": "+968 94567890",
+      "email": "fatma@example.com"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": 1,
+      "customerId": 1,
+      "plateNumber": "12345 A",
+      "make": "Toyota",
+      "model": "Land Cruiser",
+      "year": 2022,
+      "color": "White",
+      "mileage": 48500
+    },
+    {
+      "id": 2,
+      "customerId": 1,
+      "plateNumber": "67890 B",
+      "make": "Toyota",
+      "model": "Camry",
+      "year": 2021,
+      "color": "Black",
+      "mileage": 62000
+    },
+    {
+      "id": 3,
+      "customerId": 2,
+      "plateNumber": "24680 M",
+      "make": "Nissan",
+      "model": "Patrol",
+      "year": 2023,
+      "color": "Silver",
+      "mileage": 31500
+    },
+    {
+      "id": 4,
+      "customerId": 3,
+      "plateNumber": "13579 S",
+      "make": "Ford",
+      "model": "Explorer",
+      "year": 2020,
+      "color": "Blue",
+      "mileage": 89000
+    },
+    {
+      "id": 5,
+      "customerId": 4,
+      "plateNumber": "11223 R",
+      "make": "Hyundai",
+      "model": "Tucson",
+      "year": 2022,
+      "color": "Grey",
+      "mileage": 54000
+    }
+  ],
+  "mechanics": [
+    {
+      "id": 1,
+      "name": "Ali Al Kindi",
+      "specialization": "Engine",
+      "phone": "+968 95551234",
+      "status": "AVAILABLE"
+    },
+    {
+      "id": 2,
+      "name": "Hassan Al Lawati",
+      "specialization": "Electrical",
+      "phone": "+968 96662345",
+      "status": "BUSY"
+    },
+    {
+      "id": 3,
+      "name": "Khalid Al Wahaibi",
+      "specialization": "General Maintenance",
+      "phone": "+968 97773456",
+      "status": "AVAILABLE"
+    },
+    {
+      "id": 4,
+      "name": "Saeed Al Maawali",
+      "specialization": "AC & Cooling",
+      "phone": "+968 98884567",
+      "status": "AVAILABLE"
+    }
+  ],
+  "serviceJobs": [
+    {
+      "id": 1,
+      "customerId": 1,
+      "vehicleId": 1,
+      "mechanicId": 1,
+      "serviceType": "Engine Repair",
+      "description": "Engine making unusual noise",
+      "status": "IN_PROGRESS",
+      "receivedDate": "2026-09-15",
+      "estimatedCost": 185.5
+    },
+    {
+      "id": 2,
+      "customerId": 2,
+      "vehicleId": 3,
+      "mechanicId": 2,
+      "serviceType": "Electrical Repair",
+      "description": "Battery and electrical system inspection",
+      "status": "RECEIVED",
+      "receivedDate": "2026-09-15",
+      "estimatedCost": 75.0
+    },
+    {
+      "id": 3,
+      "customerId": 3,
+      "vehicleId": 4,
+      "mechanicId": 3,
+      "serviceType": "Oil Change",
+      "description": "Full oil and filter replacement",
+      "status": "READY_FOR_PICKUP",
+      "receivedDate": "2026-09-14",
+      "estimatedCost": 32.5
+    },
+    {
+      "id": 4,
+      "customerId": 4,
+      "vehicleId": 5,
+      "mechanicId": 4,
+      "serviceType": "AC Repair",
+      "description": "AC cooling problem",
+      "status": "COMPLETED",
+      "receivedDate": "2026-09-13",
+      "estimatedCost": 95.0
+    }
+  ],
+  "invoices": [
+    {
+      "id": 1,
+      "serviceJobId": 4,
+      "customerId": 4,
+      "vehicleId": 5,
+      "partsCost": 60.0,
+      "laborCost": 30.0,
+      "subtotal": 90.0,
+      "vatRate": 0.05,
+      "vatAmount": 4.5,
+      "total": 94.5,
+      "currency": "OMR",
+      "status": "PAID",
+      "issuedDate": "2026-09-13"
+    },
+    {
+      "id": 2,
+      "serviceJobId": 3,
+      "customerId": 3,
+      "vehicleId": 4,
+      "partsCost": 15.0,
+      "laborCost": 15.0,
+      "subtotal": 30.0,
+      "vatRate": 0.05,
+      "vatAmount": 1.5,
+      "total": 31.5,
+      "currency": "OMR",
+      "status": "PENDING",
+      "issuedDate": "2026-09-14"
+    }
+  ]
+}
