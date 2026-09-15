@@ -186,6 +186,4 @@ cd BE
 - Add tests for plate validation, job transitions, invoice totals, and vehicle service history.
 - Do not commit generated build output or local environment files.
 
-## License
 
-This project is intended for educational and portfolio use.
