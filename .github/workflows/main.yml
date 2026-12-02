@@ -2,20 +2,195 @@ name: Copilot Code Review
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review, synchronize, labeled]
+    paths-ignore:
+      - '**.md'
+
+concurrency:
+  group: copilot-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   pull-requests: write
+  issues: write
   contents: read
 
+env:
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  REPO: ${{ github.repository }}
+
 jobs:
-  request-copilot-review:
-    if: github.event.pull_request.draft == false
+  # ---------------------------------------------------------------
+  # 1. Triage: detect areas, size, and risky patterns in the diff
+  # ---------------------------------------------------------------
+  triage:
+    if: >
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'deep-review')
+    runs-on: ubuntu-latest
+    outputs:
+      be: ${{ steps.scan.outputs.be }}
+      fe: ${{ steps.scan.outputs.fe }}
+      size: ${{ steps.scan.outputs.size }}
+      lines: ${{ steps.scan.outputs.lines }}
+      flags: ${{ steps.scan.outputs.flags }}
+    steps:
+      - name: Scan pull request
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          lines=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.additions + .deletions')
+
+          be=false; fe=false
+          grep -q '^BE/' <<< "$files" && be=true
+          grep -q '^FE/' <<< "$files" && fe=true
+
+          if   [ "$lines" -lt 100 ]; then size=S
+          elif [ "$lines" -lt 300 ]; then size=M
+          elif [ "$lines" -lt 800 ]; then size=L
+          else size=XL; fi
+
+          diff=$(gh api "repos/$REPO/pulls/$PR_NUMBER" -H "Accept: application/vnd.github.diff")
+          added=$(grep '^+' <<< "$diff" | grep -v '^+++' || true)
+
+          flags=""
+          grep -qE 'System\.out\.print|printStackTrace|console\.log' <<< "$added" && flags+="debug-output;"
+          grep -qiE 'TODO|FIXME|HACK' <<< "$added" && flags+="todo;"
+          grep -qiE "(password|secret|api_?key|token)[[:space:]]*[:=][[:space:]]*['\"][^'\"]+" <<< "$added" && flags+="possible-secret;"
+          grep -qE 'catch *\([^)]*\) *\{ *\}' <<< "$added" && flags+="empty-catch;"
+
+          {
+            echo "be=$be"
+            echo "fe=$fe"
+            echo "size=$size"
+            echo "lines=$lines"
+            echo "flags=$flags"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Apply labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BE: ${{ steps.scan.outputs.be }}
+          FE: ${{ steps.scan.outputs.fe }}
+          SIZE: ${{ steps.scan.outputs.size }}
+        run: |
+          gh label create "size/$SIZE" --color "5319e7" --repo "$REPO" --force || true
+          for s in S M L XL; do
+            [ "$s" != "$SIZE" ] && gh pr edit "$PR_NUMBER" --repo "$REPO" --remove-label "size/$s" || true
+          done
+          gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "size/$SIZE" || true
+
+          if [ "$BE" = "true" ]; then
+            gh label create "area/backend" --color "0e8a16" --repo "$REPO" --force || true
+            gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "area/backend" || true
+          fi
+          if [ "$FE" = "true" ]; then
+            gh label create "area/frontend" --color "1d76db" --repo "$REPO" --force || true
+            gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "area/frontend" || true
+          fi
+
+  # ---------------------------------------------------------------
+  # 2. Sticky comment: review focus tailored to this PR
+  # ---------------------------------------------------------------
+  focus-comment:
+    needs: triage
     runs-on: ubuntu-latest
     steps:
-      - name: Request Copilot as reviewer
+      - name: Post or update review focus
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BE: ${{ needs.triage.outputs.be }}
+          FE: ${{ needs.triage.outputs.fe }}
+          SIZE: ${{ needs.triage.outputs.size }}
+          LINES: ${{ needs.triage.outputs.lines }}
+          FLAGS: ${{ needs.triage.outputs.flags }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          DEEP: ${{ contains(github.event.pull_request.labels.*.name, 'deep-review') }}
+        run: |
+          marker="<!-- copilot-review-focus -->"
+          nl=$'\n'
+          body="$marker${nl}### Review focus (size: $SIZE, $LINES lines changed)${nl}"
+
+          body+="${nl}**General**"
+          body+="${nl}- Look for bugs, security issues and logic errors before style."
+          body+="${nl}- Explain the root cause of each issue and give a concrete fix."
+          body+="${nl}- Check edge cases: null, empty, large input, concurrent access."
+          body+="${nl}- Flag new logic that has no tests."
+
+          if [ "$BE" = "true" ]; then
+            body+="${nl}${nl}**Backend (BE)**"
+            body+="${nl}- Null safety, unclosed resources, exception handling"
+            body+="${nl}- Input validation and authorization on new endpoints"
+            body+="${nl}- SQL injection, sensitive data in logs, transaction boundaries"
+          fi
+          if [ "$FE" = "true" ]; then
+            body+="${nl}${nl}**Frontend (FE)**"
+            body+="${nl}- XSS, unsafe HTML, unvalidated user input"
+            body+="${nl}- Accessibility (labels, alt text, keyboard use)"
+            body+="${nl}- Loading, empty and error states for API calls"
+          fi
+          if [ "$BE" = "true" ] && [ "$FE" = "true" ]; then
+            body+="${nl}${nl}**Cross-cutting**"
+            body+="${nl}- Check that FE and BE agree on request/response shapes and error codes."
+          fi
+
+          if [ "$DEEP" = "true" ]; then
+            body+="${nl}${nl}**Deep review requested**"
+            body+="${nl}- Trace each changed method end to end and list assumptions it makes."
+            body+="${nl}- Consider failure modes: timeouts, partial failure, retries, bad data."
+            body+="${nl}- Suggest tests that would catch the most likely regressions."
+          fi
+
+          warn=""
+          [[ "$FLAGS" == *possible-secret* ]] && warn+="${nl}- Possible hard-coded secret in added lines. Verify and rotate if real."
+          [[ "$FLAGS" == *empty-catch* ]]     && warn+="${nl}- Empty catch block found. Errors are being swallowed."
+          [[ "$FLAGS" == *debug-output* ]]    && warn+="${nl}- Debug output (System.out, printStackTrace, console.log) added."
+          [[ "$FLAGS" == *todo* ]]            && warn+="${nl}- New TODO/FIXME comments added."
+          [ "$SIZE" = "XL" ]                  && warn+="${nl}- This PR is very large. Consider splitting it for a better review."
+          [ -z "${PR_BODY// /}" ]             && warn+="${nl}- The PR description is empty. Add what changed and why."
+          if [ -n "$warn" ]; then
+            body+="${nl}${nl}**Automated warnings**$warn"
+          fi
+
+          id=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -f body="$body"
+          else
+            gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -f body="$body"
+          fi
+
+  # ---------------------------------------------------------------
+  # 3. Request the Copilot review
+  # ---------------------------------------------------------------
+  request-review:
+    needs: triage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Copilot review
         env:
           GH_TOKEN: ${{ secrets.COPILOT_REVIEW_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: gh pr edit "$PR_NUMBER" --repo "$REPO" --add-reviewer "@copilot"
+          SIZE: ${{ needs.triage.outputs.size }}
+          LINES: ${{ needs.triage.outputs.lines }}
+          FLAGS: ${{ needs.triage.outputs.flags }}
+        run: |
+          status="failed"
+          if gh api --method POST "repos/$REPO/pulls/$PR_NUMBER/requested_reviewers" \
+               -f "reviewers[]=copilot-pull-request-reviewer[bot]"; then
+            status="requested (API)"
+          elif gh pr edit "$PR_NUMBER" --repo "$REPO" --add-reviewer "@copilot"; then
+            status="requested (gh pr edit)"
+          fi
+
+          {
+            echo "### Copilot review"
+            echo "- PR: #$PR_NUMBER"
+            echo "- Size: $SIZE ($LINES lines)"
+            echo "- Flags: ${FLAGS:-none}"
+            echo "- Result: $status"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          [ "$status" != "failed" ]
